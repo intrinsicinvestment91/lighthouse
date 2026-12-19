@@ -1,315 +1,181 @@
-# 🛰️ Lighthouse
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/banners/lighthouse-readme-banner-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/banners/lighthouse-readme-banner-light.png">
+    <img alt="Lighthouse — Discover what matters. Preserve what you learn. Improve what you build." src="assets/banners/lighthouse-readme-banner-light.png" width="100%">
+  </picture>
+</h1>
 
-> **A persistent, private, local-first intelligence platform** — watches public signals (SEC filings,
-> military aviation, research publications, government newsrooms), normalizes them into scored alerts,
-> correlates multi-signal events, builds a queryable graph, and surfaces only high-confidence findings.
-> Runs unattended. Deterministic core. Stores an integrity hash with each correlation.
+<p align="center"><strong>Persistent, self-hosted research intelligence for an evolving world.</strong></p>
 
-<sub>The product is **Lighthouse**; `pattern-match-sentinel` is the Git repository / package identifier.</sub>
+<p align="center">
+  <a href="#current-public-preview">Public preview</a> &nbsp;·&nbsp;
+  <a href="#capability-tiers">Capability tiers</a> &nbsp;·&nbsp;
+  <a href="#the-research-cycle">Research cycle</a> &nbsp;·&nbsp;
+  <a href="#long-term-direction">Long-term direction</a> &nbsp;·&nbsp;
+  <a href="#case-studies-and-demonstrations">Case studies</a> &nbsp;·&nbsp;
+  <a href="#participating">Participate</a>
+</p>
 
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue?logo=python&logoColor=white)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
-
----
-
-## What it does
-
-Lighthouse watches multiple public data sources and turns scattered information into structured
-intelligence:
-
-```text
-Targets → Collectors → Alerts → Correlations → Graph → Temporal/Tempo → MCP / CLI / Local Gateway / Nostr
-```
-
-1. **Observes** public signals — SEC 8-K material filings, ADSB/OpenSky military aviation around key
-   facilities, arXiv researcher activity, DoD/NASA/DoE newsrooms (archived to IPFS), and (optional)
-   narrative tone analysis.
-2. **Normalizes** each signal deterministically into a scored, provenanced `AlertRecord`.
-3. **Correlates** multi-signal events (temporal + spatial + entity) into `CorrelationRecord`s with
-   deterministic weighted scoring and a SHA-256 witness hash (signed attestation is not produced in the
-   production path; the BIP-340 helper is demonstration/test-only).
-4. **Builds a graph** of entities, events, signals, callsigns, and facilities — queryable via CLI and a
-   read-only MCP interface.
-5. **Derives temporal intelligence** — callsign recurrence, operational tempo, and mission patterns.
-6. **Surfaces findings** over the CLI, a private loopback **Local Gateway**, read-only **MCP** tools,
-   and gated high-signal **Nostr** publishing.
-
-The core pipeline is **deterministic** (no LLM); the narrative analyzer is an optional edge. It does not
-publish everything — only events where multiple independent signals converge. Sources are public domain.
-
-**Why it exists:** meaningful public signals are scattered across incompatible sources and only become
-intelligence when connected across time and space. Lighthouse does that connection continuously,
-privately, and reproducibly.
-
-### Configurable for a mission
-
-Deployments are shaped by **target profiles** (`data/targets.json`) and declarative **Intelligence
-Profiles**. Narrow initial activation is shipped for **`repository_capability_discovery` v2 only**
-(`lighthouse profile-activate`); switching, deactivation, and every other bundled profile remain
-unimplemented. It runs private and local-first, packaged for **Start9**, with a clean boundary to an
-external **Gateway** control plane. StartOS does not expose this V1 operator loop.
+<p align="center"><sub>Public developer preview &nbsp;·&nbsp; MIT licensed &nbsp;·&nbsp; Python 3.11+ &nbsp;·&nbsp; no releases yet</sub></p>
 
 ---
 
-## Inspecting the intelligence
+Lighthouse is an open-source initiative building a self-hosted, profile-driven research intelligence and preservation platform. Its mission is to connect discovery, trustworthy evidence and human judgment with continuous improvement.
 
-```bash
-lighthouse status                                   # DB, schema, keys, recent activity
-lighthouse alerts --min-score 0.75 --limit 20       # scored signals
-lighthouse correlations --limit 10                  # high-signal multi-source events
-lighthouse graph --entity "Lockheed Martin" --depth 2   # explore the graph
-lighthouse temporal --callsign PAT16                # recurrence over time
-lighthouse tempo --recurring                        # operational tempo
-lighthouse profiles                                 # bundled Intelligence Profiles (read-only)
-```
+The current public developer preview provides the foundational monitoring and intelligence engine. Broader research, preservation and automation capabilities are being developed and evaluated separately.
 
-Runtime state and per-module JSON outputs are written under `LIGHTHOUSE_DATA_DIR` (default `data/`,
-`/data` on Start9) — the application data directory. The operational database used through
-`modules/db.py` derives as `$LIGHTHOUSE_DATA_DIR/state.db` unless `DB_PATH` explicitly overrides it.
-`AppConfig.state_db_path` and `DmsConfig.db_path` remain rooted at `$LIGHTHOUSE_DATA_DIR/state.db`
-and do not follow a differing `DB_PATH`. An explicit `DB_PATH` can intentionally separate those
-stores; it is not one universal database variable. `data/` is local runtime output — generated
-files are git-ignored; only `.gitkeep` placeholders are tracked.
+> [!NOTE]
+> **Where things stand.** This repository is a public developer preview of the foundational monitoring and intelligence engine on `main`. Newer research-preservation and automation work is being developed and evaluated privately and is not in this repository. Every capability described below is placed in one of four explicit [capability tiers](#capability-tiers).
 
----
+## Why Lighthouse exists
 
-## Quickstart
+Knowledge is growing faster than our ability to understand it.
 
-### Prerequisites
+Important discoveries become buried. Research becomes fragmented. Valuable connections go unnoticed. What we learn is often lost when our tools, systems and circumstances change.
 
-- Python 3.11+
-- Git
-- IPFS Kubo daemon **or** Docker (Docker Compose bundles it automatically)
+Lighthouse is being built as a persistent, self-hosted research intelligence and preservation platform: to discover relevant information, preserve knowledge and its origins, identify meaningful connections and uncover opportunities for improvement, on infrastructure the individual controls.
 
-### 1. Clone and install
+**Your knowledge. Your infrastructure. Your direction.**
 
-```bash
-git clone https://github.com/intrinsicinvestment91/lighthouse pattern-match-sentinel
-cd pattern-match-sentinel
-pip install -e ".[dev]"
-playwright install chromium
-```
+## Principles
 
-### 2. Configure
-
-```bash
-cp .env.example .env
-# Open .env and fill in your keys (see table below)
-```
-
-| Variable | Required | Description |
+| # | Principle | Meaning |
 |---|---|---|
-| `WIPO_API_KEY` | Optional | Free at [patentscope.wipo.int](https://patentscope.wipo.int). Without it, only USPTO is queried. |
-| `NOSTR_PRIVATE_KEY_HEX` | Optional | 64-char hex secp256k1 key. Without it, Module 3 is skipped. |
-| `LIGHTHOUSE_REGION` | Optional | Region label added to Nostr mesh tags as `["region", "<value>"]`. |
-| `IPFS_API_URL` | Optional | Defaults to `/ip4/127.0.0.1/tcp/5001`. Without a running daemon, pages save locally only. |
-| `IPFS_PINNING_SERVICE` | Optional | `local` (default), `pinata`, or `web3storage`. Non-local backends currently validate credentials and keep local-only fallback. |
-| `PINATA_JWT` | Optional | Required when `IPFS_PINNING_SERVICE=pinata`. |
-| `WEB3STORAGE_TOKEN` | Optional | Required when `IPFS_PINNING_SERVICE=web3storage`. |
+| 1 | **Knowledge should endure.** | What we learn should survive the tools we use. |
+| 2 | **Evidence should remain accessible.** | Conclusions should never become disconnected from their sources. |
+| 3 | **Intelligence should serve the individual.** | People should retain control of their knowledge, infrastructure and decisions. |
+| 4 | **Discovery should lead to progress.** | Research should help us understand and improve the world around us. |
 
-**Generate a Nostr key:**
-```bash
-python -c "
-from cryptography.hazmat.primitives.asymmetric.ec import generate_private_key, SECP256K1
-from cryptography.hazmat.backends import default_backend
-k = generate_private_key(SECP256K1(), default_backend())
-print(k.private_bytes_raw().hex())
-"
-```
+## Capability tiers
 
-### 3. Run
+Lighthouse separates what exists in this public repository from private development, future directions and long-term hypotheses. Every topic in this document belongs to one of four tiers:
 
-**Option A — Docker (recommended, includes IPFS):**
-```bash
-docker compose up
-```
+| Tier | Scope and current status |
+|---|---|
+| **Public-preview functionality** | **In this public repository today.** The foundational monitoring and intelligence engine on `main` (MIT licensed, no releases or tags): public signals collected into scored alerts, correlated in a local SQLite graph, with a command-line interface and read-only MCP query tools. |
+| **Private demonstrated capabilities** | **Demonstrated in private local development, not in this repository.** Newer research preservation, watchers, limitation checks and supervised workers. |
+| **Proposed features** | **Directions being explored. Not commitments, and no timelines.** Governed research automation, skill intelligence *(proposed long-term direction only — not implemented)*, technological sovereignty patterns, provider-neutral AI, research continuity across changing tools, selective knowledge exchange and additional research profiles. |
+| **Theoretical future applications** | **Long-term vision and hypotheses, not proven outcomes.** Continuously improving personal intelligence and the [AI-abundant software hypothesis](#theoretical-future-applications). |
 
-**Option B — local, with a running IPFS daemon:**
-```bash
-ipfs init        # first time only
-ipfs daemon &
-lighthouse       # or: python main.py
-```
+## The research cycle
 
-**Option C — dry run (no IPFS, no Nostr publishing):**
-```bash
-python main.py --dry-run
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/lighthouse-cycle-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/diagrams/lighthouse-cycle-light.png">
+    <img alt="The research cycle: Discover, Preserve, Understand, Improve, then back to Discover." src="assets/diagrams/lighthouse-cycle-light.png" width="100%">
+  </picture>
+</p>
 
----
+The cycle describes the intended direction of a persistent research system whose usefulness compounds as knowledge and experience accumulate:
 
-## CLI reference
+- **Discover.** Find developments that matter to a personal research profile.
+- **Preserve.** Keep evidence and its origins intact and accessible.
+- **Understand.** Identify limitations and connect potential solutions to existing needs.
+- **Improve.** Inform human decisions about what to build or change next.
 
-```
-lighthouse [--since-days N] [--dry-run] [--module MODULE]
+The current public preview covers parts of *Discover* and *Preserve*. Not every stage is automated or publicly demonstrated today, and the cycle is not intended to run without people making the decisions.
 
-  --since-days N    Look back N days when querying APIs (default: 7)
-  --dry-run         Fetch and filter; skip DB writes, IPFS pinning, and Nostr publishing
-  --module NAME     patents | velocity | arxiv | sec | archive | narrative |
-                    flight | adsb | nostr | targeted | all   (dms-check is standalone)
-```
+## Long-term direction
 
-Read-only intelligence commands: `status`, `alerts`, `correlations`, `graph`, `callsigns`, `targets`,
-`temporal`, `tempo`, `profiles`, `backup-readiness`. See the [Developer Guide](docs/site/developer.html)
-and [`docs/ARCHITECTURE_INDEX.md`](docs/ARCHITECTURE_INDEX.md) for the full surface.
+*Tier: **Proposed features** — directions being explored, not commitments and without timelines.*
 
-Run a single module standalone:
-```bash
-python -m modules.patent_sentinel      # patent feed only
-python -m modules.wayback_archiver     # newsroom crawl only
-python -m modules.nostr_relay          # publish sample events (needs NOSTR_PRIVATE_KEY_HEX)
-```
+As Lighthouse evolves beyond its initial monitoring engine, four long-term themes guide the design:
 
-Read-only intelligence-profile and backup-readiness inspection (`lighthouse profiles` writes nothing):
-```bash
-lighthouse profiles                    # list bundled intelligence profiles
-lighthouse profiles --show <id>        # show one profile
-lighthouse profiles --validate         # validate all bundled profiles
-lighthouse backup-readiness            # inspect backup readiness against the /data boundary
-lighthouse active-profile --json       # read-only; never creates a database
-```
+- **Governed research automation.** Bounded, inspectable automation that gathers, filters and organizes research under explicit human-defined profiles and approval boundaries rather than open-ended autonomous action.
+- **Skill intelligence** *(proposed long-term direction only — not implemented).* Preserving and refining repeatable research procedures and analytical methods as durable, inspectable artifacts alongside the evidence they produce. This is a proposed long-term direction only and is not implemented in either the public preview or private development.
+- **Technological sovereignty.** Keeping personal research archives, profiles, integrity records and workflows on infrastructure the individual controls, in open and inspectable formats that outlast any single vendor or tool.
+- **Provider-neutral AI.** Keeping the core deterministic and local-first while exploring optional model interfaces that avoid lock-in to any single AI provider and preserve human verification.
 
-Narrow backup-gated initial activation (RCD v2 only — no switch) and the host-only observe → detect
-→ review loop are documented in [`docs/V1_OPERATOR_WORKFLOW.md`](docs/V1_OPERATOR_WORKFLOW.md).
-`--verification-report` must be output from `lighthouse backup-verify` (`status: verified`);
-`backup-create`'s embedded `reports/verification.json` (`status: passed`) is not sufficient.
-`--restore-report` must come from `lighthouse restore-drill` (`--output PATH`). A disposable
-CLI-only rehearsal lives at `ops/v1_rcd_host_rehearsal.sh` and must never use production
-`data/state.db`.
+## Case studies and demonstrations
 
----
+### Discovery Pilot — From research to measurable improvement
 
-## Architecture
+> [!NOTE]
+> **Tier: Private demonstrated capabilities.** This demonstration took place in private local development. Its supporting evidence is privately retained and is not linked here. It is not independently reproducible from the current public developer preview, which does not include this code or evidence.
 
-```
-                         lighthouse CLI  /  read-only MCP  /  Local Gateway (loopback)
-                                          │
-   ┌──────────────────────────────────────▼──────────────────────────────────────┐
-   │  Collectors (fault-isolated in main.py)                                       │
-   │    sec · flight · adsb · arxiv · narrative · velocity · patents · archive     │
-   └──────────────────────────────────────┬──────────────────────────────────────┘
-                                           │  AlertRecord (scored + provenanced)
-   ┌──────────────────────────────────────▼──────────────────────────────────────┐
-   │  Correlator (A3: temporal + spatial + entity)  →  weighted scoring  →  witness │
-   └──────────────────────────────────────┬──────────────────────────────────────┘
-                                           │  CorrelationRecord
-   ┌──────────────────────────────────────▼──────────────────────────────────────┐
-   │  Graph (entities · events · signals · callsigns · facilities)                 │
-   │  Temporal + tempo intelligence · deterministic explanation                    │
-   └──────────────────────────────────────┬──────────────────────────────────────┘
-                                           │  gated, evidence-stripped
-                              high-signal Nostr publishing
-```
+In the **Discovery Pilot**, a private, optional capability for observing a repository's declared dependencies was evaluated against real repositories. It silently omitted dependency lock files it did not recognize, yet still reported coverage as complete.
 
-The whole core is **deterministic** — no LLM ([ADR-0009](docs/adr/0009-no-llm-in-deterministic-core.md)).
-State persists to SQLite under `LIGHTHOUSE_DATA_DIR`. Lighthouse is the **engine**; an external Start9
-**Gateway** owns approval/policy/audit ([ADR-0001](docs/adr/0001-lighthouse-owns-engine-gateway-is-control-plane.md)).
-The full module map and architecture reference are in
-[`docs/ARCHITECTURE_INDEX.md`](docs/ARCHITECTURE_INDEX.md).
+Targeted public research compared four responses and recommended a minimal, deterministic approach, off by default. The bounded improvement recognizes additional dependency file names without reading or parsing them, lists them as unsupported and unread, and reports coverage as incomplete when they are present.
 
-## Documentation
+An offline comparison with the prior behavior used three distinct sets of repository file paths, with criteria fixed before any run:
 
-| Question | Document |
-|----------|----------|
-| What can it actually do? (start here) | [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md) |
-| Where do I find everything? | [`docs/ARCHITECTURE_INDEX.md`](docs/ARCHITECTURE_INDEX.md) |
-| Where are we going? | [`docs/ROADMAP.md`](docs/ROADMAP.md) (Phases A–K) |
-| Where are we now? | [`docs/ROADMAP_STATUS.md`](docs/ROADMAP_STATUS.md) |
-| How did we get here? | [`docs/PACKETS.md`](docs/PACKETS.md) |
-| What could come next? | [`docs/FUTURE_PLAN.md`](docs/FUTURE_PLAN.md) |
-| What has been decided & why? | [`docs/adr/`](docs/adr/README.md) |
-| Security posture | [`docs/SECURITY.md`](docs/SECURITY.md) |
-| Operating it (Operator Guide) | [`docs/OPERATIONS.md`](docs/OPERATIONS.md) |
-| Developing it (Developer Guide) | [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`docs/site/`](docs/site/index.html) |
+- **Coverage:** more honest. Previously omitted lock files and hidden manifest files were listed explicitly.
+- **Accuracy:** every dependency fact extracted from supported declaration files was unchanged.
+- **Provenance and privacy:** full provenance, reproducible results, unchanged default-off behavior, and no privacy findings in the dependency outputs.
+- **Overhead:** negligible, under 1.5% runtime and under 0.1% database size on the largest repository tested.
 
----
+**Remaining limitations:** formats that are recognized but not read stay out of scope by design, so questions that need their contents remain unanswered. Three path sets do not prove generalization across ecosystems or everyday use. The capability remains bounded, experimental, and off by default.
 
-## Configuration
+## Current public preview
 
-All tuneable knobs live in `config.py` as typed dataclasses:
+*Tier: **Public-preview functionality** — `main` branch, MIT licensed, no releases or tags.*
 
-```python
-# config.py — edit these or override via env vars
+This repository contains the foundational monitoring and intelligence engine: a local-first Python application (Python 3.11+) that collects public signals into scored alerts and correlates them in a local SQLite graph, with a command-line interface and read-only MCP query tools. In the current preview, supported public signal sources include SEC 8-K filings, ADSB/OpenSky military aviation transponder feeds, arXiv research publications and DoD/NASA/DoE government newsrooms.
 
-PatentConfig.classes              = ["C22C", "G21B", "B64G"]          # IPC codes to monitor
-PatentConfig.assignees_of_interest = ["DARPA", "Lockheed", "Helion", …] # partial-match watchlist
+- The core pipeline is deterministic and does not require a language model (an optional narrative-analysis edge exists in the preview source, with `anthropic>=0.30` listed in `pyproject.toml`).
+- A SHA-256 integrity hash is stored with each correlation. Signed attestation is not produced.
+- This repository contains application source only; no packaged release is published.
+- It does not contain the newer private research-preservation capabilities listed above.
 
-ArchiveConfig.targets             = [{"agency": "DoD", "url": …, "keywords": […]}, …]
-ArchiveConfig.crawl_delay         = 3.0   # seconds between article requests (be polite)
-ArchiveConfig.max_pages_per_target = 50
-
-NostrConfig.relays                = ["wss://relay.damus.io", "wss://nostr.wine", …]
-NostrConfig.event_kind            = 1     # NIP-01 text note
-```
-
-SEC EDGAR requests need a declared User-Agent with an organization name and contact email (SEC fair-access policy). Set `SEC_USER_AGENT`, for example `SEC_USER_AGENT="Example Org admin@example.org"`. There is no default; while it is unset the SEC sentinel refuses to run and sends no requests.
-
----
-
-## Development
+Running the `lighthouse` CLI commands below requires an editable install (`pip install -e ".[dev]"`) and `.env` setup as documented in [CONTRIBUTING.md](CONTRIBUTING.md). A few read-only commands, as documented in this repository:
 
 ```bash
-make install       # pip install -e ".[dev]"
-make lock          # regenerate pinned lock files from pyproject.toml
-make sync          # sync local env to requirements-dev.lock, then install package editable
-make test          # unit tests — no network required, runs in ~20 s
-make test-cov      # unit tests + coverage report
-make lint          # ruff check + format check
-make format        # auto-format with ruff
-make docker-up     # start lighthouse + IPFS via Docker Compose
+python main.py --dry-run                       # no alert/correlation writes; skips IPFS and Nostr
+lighthouse status                              # DB, schema, keys, recent activity
+lighthouse alerts --min-score 0.75 --limit 20  # scored signals
 ```
 
-`pyproject.toml` remains the human-edited source of truth for dependencies. Lock files
-(`requirements.lock`, `requirements-dev.lock`, and `requirements-portal.lock`) are generated
-artifacts for reproducible installs in local workflows, CI, and Docker.
+Setup, configuration, limitations and the complete command reference are maintained in the existing developer documentation:
 
-**Integration tests** (hit live APIs — require credentials):
-```bash
-python -m pytest tests/integration -m integration -v
-```
+| Topic | Document |
+|---|---|
+| Current preview capabilities | [docs/CAPABILITIES.md](docs/CAPABILITIES.md) |
+| Development setup and tests | [CONTRIBUTING.md](CONTRIBUTING.md) · [Developer Docs](docs/site/README.md) |
+| Code structure | [docs/ARCHITECTURE_INDEX.md](docs/ARCHITECTURE_INDEX.md) |
+| Security posture | [docs/SECURITY.md](docs/SECURITY.md) |
+| Architecture decisions | [docs/adr/](docs/adr/README.md) |
+| Change history | [CHANGELOG.md](CHANGELOG.md) |
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the full development workflow and pre-commit setup.
+## Theoretical future applications
 
----
+*Tier: **Theoretical future applications** — hypothesis and vision, not a forecast or proven economic outcome.*
 
-## How cross-run deduplication works
+### The AI-abundant software hypothesis
 
-`state_db.py` maintains a lightweight SQLite cache at `$LIGHTHOUSE_DATA_DIR/state.db` (via
-`AppConfig.state_db_path`). Before publishing a Nostr event, the pipeline checks whether the patent
-ID or archive URL has been seen before. This means you can run `lighthouse` on a cron schedule
-without re-broadcasting stale records.
+As AI makes creating software less expensive, value may shift toward problem discovery, contextual knowledge, trustworthy evidence, verification and accumulated intelligence. If that holds, knowing what is worth building may become more important than knowing how to build it. In the furthest version of the idea, software could be generated around needs as they are discovered.
 
----
+Lighthouse explores that possibility. It is a hypothesis, not a forecast or a demonstrated economic outcome. Lighthouse has not shown it, and the project's current work does not depend on it being true.
 
-## Docker
+## Participating
 
-```bash
-cp .env.example .env
-docker compose up
-```
+Lighthouse is at an early, public-preview stage. The most useful contributions right now are careful reading and honest feedback:
 
-The Compose file starts:
-- **lighthouse** — runs the pipeline once and exits (wrap in a cron job or restart policy for scheduling)
-- **ipfs/kubo** — persistent IPFS node with a named volume; API is only reachable inside the Docker network
+- **Questions and corrections.** Open an issue if something in the documentation is unclear, inaccurate or overstated.
+- **Bug reports.** Issues against the public preview are welcome. Include what you ran and what you expected.
+- **Code.** Pull requests follow [CONTRIBUTING.md](CONTRIBUTING.md). Lint and unit tests must pass.
 
----
+Newer capabilities will appear in this repository only after passing a public-readiness review.
 
-## Running on StartOS
+## Working name
 
-- On StartOS, Lighthouse is operated through StartOS actions that run its command-line interface. It has no user-facing web portal or MCP server there.
-- The package's only long-running service is a small status endpoint on internal port 9090. It is not exported as a StartOS interface, requires a Bearer token checked against a hash-only credential, accepts only GET requests on a single path, and reports only the active profile and backup readiness.
-- Repositories are observed only under `/data/repos`; paths outside the allowed roots are refused.
-- The StartOS package never starts Lighthouse's network collection pipeline (arXiv, SEC filings, flight/ADS-B data, Nostr, IPFS), and it sets the patent provider to `disabled`. Run outside StartOS, the pipeline contacts those services as configured. No Nostr signing key is configured by default, and correlation publishing is off unless `NOSTR_PUBLISH_CORRELATIONS` is set. IPFS defaults to a local daemon (see [Configuration](#configuration)).
-- The bundled arXiv researcher roster is synthetic. The entity and target seed lists name real, publicly known companies and organizations as the default watch lists. No private profile ships.
-- Package and repository URLs are placeholders until a public repository exists.
-
----
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+Lighthouse is a working name for an independent research initiative. It is not affiliated with other software or organisations that use the same name, and no trademark is claimed.
 
 ## License
 
-[MIT](LICENSE)
+Released under the [MIT License](LICENSE).
+
+Third-party code and the terms it is used under are recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This includes a demonstration and test helper probably adapted from the BIP-340 reference implementation, used under the MIT License and not intended for production keys.
+
+---
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/lighthouse-mark-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/logo/lighthouse-mark-light.png">
+    <img alt="Lighthouse mark" src="assets/logo/lighthouse-mark-light.png" width="72">
+  </picture>
+  <br>
+  <sub>Discover what matters. Preserve what you learn. Improve what you build.</sub>
+</p>
